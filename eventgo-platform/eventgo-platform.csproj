@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>eventgo_platform</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- ASP.NET Core / Minimal API / OpenAPI -->
+        <PackageReference Include="Cortex.Mediator" Version="2.1.0" />        <PackageReference Include="Cortex.Mediator.Behaviors.FluentValidation" Version="2.1.0" />
+        <PackageReference Include="FluentValidation" Version="12.1.0" />
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.10" />
+        <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6" />
+        <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="9.0.6" />
+
+        <!-- EF Core -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.10" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.10" />
+
+        <!-- MySQL Provider (correcto) -->
+        <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+
+        <!-- Audit -->
+        <PackageReference Include="EntityFrameworkCore.CreatedUpdatedDate" Version="8.0.0" />
+
+        <!-- Utilities -->
+        <PackageReference Include="Humanizer" Version="2.14.1" />
+
+        <!-- JWT & Security -->
+        <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.10" />
+        <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.14.0" />
+
+        <!-- Mediator Pattern -->
+    </ItemGroup>
+
+</Project>
