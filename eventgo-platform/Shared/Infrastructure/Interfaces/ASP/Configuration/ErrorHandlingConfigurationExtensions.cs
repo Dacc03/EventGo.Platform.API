@@ -1,34 +1,51 @@
-﻿using Microsoft.AspNetCore.Builder;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using eventgo_platform.Shared.Application.Exceptions;
+using eventgo_platform.Shared.Domain.Model.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
-using System.Net;
-using System.Text.Json;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace eventgo_platform.Shared.Infrastructure.Interfaces.ASP.Configuration;
 
 public static class ErrorHandlingConfigurationExtensions
 {
-    public static IApplicationBuilder UseGlobalErrorHandler(this IApplicationBuilder app)
+    public static IServiceCollection AddGlobalExceptionHandler(this IServiceCollection services)
     {
-        app.UseExceptionHandler(errorApp =>
+        services.AddProblemDetails();
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        return services;
+    }
+}
+
+internal sealed class GlobalExceptionHandler : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken)
+    {
+        var (statusCode, title) = exception switch
         {
-            errorApp.Run(async context =>
-            {
-                var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+            FluentValidationException => (StatusCodes.Status400BadRequest, "Validation error"),
+            ApplicationException => (StatusCodes.Status409Conflict, "Business rule violation"),
+            DomainException => (StatusCodes.Status422UnprocessableEntity, "Domain rule violated"),
+            _ => (StatusCodes.Status500InternalServerError, "Unexpected server error")
+        };
 
-                context.Response.ContentType = "application/json";
-                context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        var problemDetails = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = exception.Message,
+            Instance = httpContext.Request.Path
+        };
 
-                var response = new
-                {
-                    error = exception?.Message,
-                    detail = exception?.InnerException?.Message
-                };
-
-                await context.Response.WriteAsync(JsonSerializer.Serialize(response));
-            });
-        });
-
-        return app;
+        httpContext.Response.StatusCode = statusCode;
+        httpContext.Response.ContentType = "application/problem+json";
+        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+        return true;
     }
 }

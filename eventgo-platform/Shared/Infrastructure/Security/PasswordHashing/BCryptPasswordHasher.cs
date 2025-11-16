@@ -1,16 +1,25 @@
-﻿using BCrypt.Net;
+using System;
 
 namespace eventgo_platform.Shared.Infrastructure.Security.PasswordHashing;
 
-public static class BCryptPasswordHasher
+public interface IPasswordHasher
 {
-    public static string Hash(string password)
+    string Hash(string password);
+    bool Verify(string password, string hashedPassword);
+}
+
+public class BCryptPasswordHasher : IPasswordHasher
+{
+    public string Hash(string password)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
         return BCrypt.Net.BCrypt.HashPassword(password);
     }
 
-    public static bool Verify(string password, string hashedPassword)
+    public bool Verify(string password, string hashedPassword)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
+        ArgumentException.ThrowIfNullOrWhiteSpace(hashedPassword);
         return BCrypt.Net.BCrypt.Verify(password, hashedPassword);
     }
 }

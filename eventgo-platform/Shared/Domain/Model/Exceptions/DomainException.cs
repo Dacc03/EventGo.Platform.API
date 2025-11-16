@@ -1,4 +1,6 @@
-﻿namespace eventgo_platform.Shared.Domain.Model.Exceptions;
+using System;
+
+namespace eventgo_platform.Shared.Domain.Model.Exceptions;
 
 public class DomainException : Exception
 {

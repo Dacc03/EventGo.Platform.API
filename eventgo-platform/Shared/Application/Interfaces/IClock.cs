@@ -1,4 +1,6 @@
-﻿namespace eventgo_platform.Shared.Application.Interfaces;
+using System;
+
+namespace eventgo_platform.Shared.Application.Interfaces;
 
 /// <summary>
 /// Abstraction over system clock to improve testability.
