@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 namespace eventgo_platform.Shared.Infrastructure.Security.Jwt;
 
@@ -12,11 +13,12 @@ public static class JwtExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var jwtSettings = new JwtSettings();
-        configuration.GetSection("Jwt").Bind(jwtSettings);
+        services.Configure<JwtSettings>(configuration.GetSection("Jwt"));
+        services.AddScoped<IJwtTokenService, JwtTokenService>();
 
-        services.AddSingleton(jwtSettings);
-        services.AddSingleton<JwtTokenService>();
+        var jwtSettings = configuration.GetSection("Jwt").Get<JwtSettings>()
+            ?? throw new InvalidOperationException("Jwt configuration section is missing.");
+        var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey));
 
         services
             .AddAuthentication(options =>
@@ -26,8 +28,8 @@ public static class JwtExtensions
             })
             .AddJwtBearer(options =>
             {
-                var key = Encoding.UTF8.GetBytes(jwtSettings.SecretKey);
-
+                options.RequireHttpsMetadata = true;
+                options.SaveToken = true;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
@@ -36,7 +38,8 @@ public static class JwtExtensions
                     ValidateIssuerSigningKey = true,
                     ValidIssuer = jwtSettings.Issuer,
                     ValidAudience = jwtSettings.Audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(key)
+                    IssuerSigningKey = signingKey,
+                    ClockSkew = TimeSpan.Zero
                 };
             });
 

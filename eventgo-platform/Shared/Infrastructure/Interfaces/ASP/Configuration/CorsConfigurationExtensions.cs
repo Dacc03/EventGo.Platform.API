@@ -1,21 +1,39 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using System;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace eventgo_platform.Shared.Infrastructure.Interfaces.ASP.Configuration;
 
 public static class CorsConfigurationExtensions
 {
-    public static IServiceCollection AddCorsPolicy(this IServiceCollection services)
+    public const string DefaultCorsPolicy = "DefaultCorsPolicy";
+
+    public static IServiceCollection AddCorsPolicies(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
+        var allowedOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+
         services.AddCors(options =>
         {
-            options.AddPolicy("Default",
-                builder =>
+            options.AddPolicy(DefaultCorsPolicy, builder =>
+            {
+                if (allowedOrigins.Length == 0)
                 {
                     builder
-                        .AllowAnyHeader()
+                        .AllowAnyOrigin()
                         .AllowAnyMethod()
-                        .AllowAnyOrigin();
-                });
+                        .AllowAnyHeader();
+                }
+                else
+                {
+                    builder
+                        .WithOrigins(allowedOrigins)
+                        .AllowAnyMethod()
+                        .AllowAnyHeader()
+                        .AllowCredentials();
+                }
+            });
         });
 
         return services;

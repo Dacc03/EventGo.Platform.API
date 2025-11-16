@@ -1,19 +1,20 @@
-﻿using System.Text.Json;
-using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace eventgo_platform.Shared.Infrastructure.Interfaces.ASP.Configuration;
 
 public static class JsonOptionsExtensions
 {
-    public static IServiceCollection ConfigureJsonOptions(this IServiceCollection services)
+    public static IMvcBuilder AddJsonOptionsConfig(this IMvcBuilder builder)
     {
-        services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
-        {
-            options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.SerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
-            options.SerializerOptions.WriteIndented = true;
-        });
+        return builder.AddJsonOptions(ConfigureJsonOptions);
+    }
 
-        return services;
+    public static void ConfigureJsonOptions(JsonOptions options)
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     }
 }

@@ -1,9 +1,9 @@
-﻿namespace eventgo_platform.Shared.Infrastructure.Security.Jwt;
+namespace eventgo_platform.Shared.Infrastructure.Security.Jwt;
 
 public class JwtSettings
 {
-    public string Issuer { get; set; } = default!;
-    public string Audience { get; set; } = default!;
-    public string SecretKey { get; set; } = default!;
-    public int ExpirationMinutes { get; set; }
+    public string Issuer { get; set; } = string.Empty;
+    public string Audience { get; set; } = string.Empty;
+    public string SecretKey { get; set; } = string.Empty;
+    public int ExpirationMinutes { get; set; } = 60;
 }

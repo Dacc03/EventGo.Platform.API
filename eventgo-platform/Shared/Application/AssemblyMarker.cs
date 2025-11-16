@@ -1,8 +1,7 @@
-﻿
 namespace eventgo_platform.Shared.Application;
 
 /// <summary>
-/// Marker type to reference this assembly when registering MediatR, validators, etc.
+/// Marker interface used to reference this assembly when registering dependencies.
 /// </summary>
 public interface IApplicationAssemblyMarker
 {

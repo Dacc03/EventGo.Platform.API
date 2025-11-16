@@ -1,4 +1,6 @@
-﻿namespace eventgo_platform.Shared.Application.Exceptions;
+using System;
+
+namespace eventgo_platform.Shared.Application.Exceptions;
 
 /// <summary>
 /// Base exception for application layer errors.
@@ -9,7 +11,7 @@ public class ApplicationException : Exception
     {
     }
 
-    public ApplicationException(string message, Exception innerException) 
+    public ApplicationException(string message, Exception innerException)
         : base(message, innerException)
     {
     }
